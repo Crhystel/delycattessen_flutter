@@ -199,8 +199,6 @@ class _CartScreenState extends State<CartScreen> with NotificationMixin {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (hasUnsafeItems)
-                      _buildAllergenWarningBanner(unsafeItems),
                     Expanded(
                       child: lines.isEmpty
                           ? const Center(
@@ -215,6 +213,10 @@ class _CartScreenState extends State<CartScreen> with NotificationMixin {
                           : ListView(
                               padding: const EdgeInsets.all(AppSpacing.lg),
                               children: [
+                                // Scrolls with the lines: above the list it
+                                // squeezed it out on small screens.
+                                if (hasUnsafeItems)
+                                  _buildAllergenWarningBanner(unsafeItems),
                                 ...lines.map((line) {
                                   final dish = line.key;
                                   return _buildCartItemCard(
@@ -268,12 +270,7 @@ class _CartScreenState extends State<CartScreen> with NotificationMixin {
         : 'este estudiante';
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.md,
-        AppSpacing.lg,
-        0,
-      ),
+      margin: const EdgeInsets.only(bottom: AppSpacing.md),
       padding: const EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
         color: AppColors.dangerBg,

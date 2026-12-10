@@ -357,11 +357,13 @@ class _MemberHomeScreenState extends State<MemberHomeScreen>
                   size: 18,
                 ),
                 const SizedBox(width: AppSpacing.sm),
-                Text(
-                  'Este código es único y personal.',
-                  style: textTheme.bodySmall?.copyWith(
-                    color: AppColors.warning700,
-                    fontWeight: FontWeight.w800,
+                Flexible(
+                  child: Text(
+                    'Este código es único y personal.',
+                    style: textTheme.bodySmall?.copyWith(
+                      color: AppColors.warning700,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
               ],
@@ -511,11 +513,13 @@ class _MemberHomeScreenState extends State<MemberHomeScreen>
               color: AppColors.ink900.withValues(alpha: 0.6),
             ),
             const SizedBox(width: AppSpacing.xs),
-            Text(
-              'Se actualiza en ${_formatTimer(_secondsLeft)}',
-              style: textTheme.bodySmall?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: AppColors.ink900.withValues(alpha: 0.6),
+            Flexible(
+              child: Text(
+                'Se actualiza en ${_formatTimer(_secondsLeft)}',
+                style: textTheme.bodySmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.ink900.withValues(alpha: 0.6),
+                ),
               ),
             ),
           ],

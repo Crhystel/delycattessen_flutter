@@ -103,6 +103,10 @@ abstract class BaseApiService with ErrorHandlerMixin {
     try {
       await refreshAccessToken();
     } on ApiException catch (refreshError) {
+      // Only a rejection ends the session; a network or server failure while
+      // refreshing is transient.
+      final status = refreshError.statusCode;
+      if (status == null || status >= 500) rethrow;
       await _expireFor(refreshError);
       throw original;
     } catch (e) {

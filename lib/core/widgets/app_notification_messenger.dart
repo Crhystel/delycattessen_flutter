@@ -316,7 +316,30 @@ class AppNotificationMessenger {
   }) {
     final overlay = Overlay.maybeOf(context, rootOverlay: true);
     if (overlay == null) return;
+    showInOverlay(
+      overlay,
+      type: type,
+      message: message,
+      title: title,
+      duration: duration,
+      requireManualDismiss: requireManualDismiss,
+      headerBackgroundOverride: headerBackgroundOverride,
+      accentColorOverride: accentColorOverride,
+    );
+  }
 
+  /// For callers outside the widget tree, such as the navigator key: the
+  /// Navigator's own context sits above its overlay and cannot find it.
+  static void showInOverlay(
+    OverlayState overlay, {
+    required NotificationType type,
+    required String message,
+    String? title,
+    Duration? duration,
+    bool requireManualDismiss = false,
+    Color? headerBackgroundOverride,
+    Color? accentColorOverride,
+  }) {
     _currentEntry?.remove();
     _currentEntry = null;
 

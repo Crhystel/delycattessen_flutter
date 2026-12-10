@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import '../network/image_auth_headers.dart';
 import '../utils/app_image_cache_helper.dart';
 
 /// Network photo that keeps its proportions.
@@ -13,7 +14,10 @@ import '../utils/app_image_cache_helper.dart';
 ///
 /// [placeholder] shows while the photo loads. [error] shows when it fails and
 /// also when [url] is null or empty.
-class AppNetworkImage extends StatelessWidget {
+///
+/// Personal photos of our backend need the access token: [authHeaders]
+/// resolves it, and only for those URLs (see [ImageAuthHeaders]).
+class AppNetworkImage extends StatefulWidget {
   const AppNetworkImage({
     super.key,
     required this.url,
@@ -22,6 +26,7 @@ class AppNetworkImage extends StatelessWidget {
     this.fit = BoxFit.cover,
     this.placeholder,
     this.error,
+    this.authHeaders,
   }) : _circular = false;
 
   /// Round photo of [size] x [size] (avatars). No fade, so [placeholder]
@@ -32,6 +37,7 @@ class AppNetworkImage extends StatelessWidget {
     required double size,
     this.placeholder,
     this.error,
+    this.authHeaders,
   }) : width = size,
        height = size,
        fit = BoxFit.cover,
@@ -43,22 +49,56 @@ class AppNetworkImage extends StatelessWidget {
   final BoxFit fit;
   final Widget? placeholder;
   final Widget? error;
+  final ImageAuthHeaders? authHeaders;
   final bool _circular;
+
+  @override
+  State<AppNetworkImage> createState() => _AppNetworkImageState();
+}
+
+class _AppNetworkImageState extends State<AppNetworkImage> {
+  Future<Map<String, String>>? _headers;
 
   // Same fades CachedNetworkImage uses by default.
   static const Duration _fadeIn = Duration(milliseconds: 500);
   static const Duration _fadeOut = Duration(milliseconds: 1000);
 
-  bool get _hasUrl => url != null && url!.isNotEmpty;
+  ImageAuthHeaders get _auth => widget.authHeaders ?? ImageAuthHeaders.shared;
+
+  bool get _hasUrl => widget.url != null && widget.url!.isNotEmpty;
+
+  @override
+  void initState() {
+    super.initState();
+    _resolveHeaders();
+  }
+
+  @override
+  void didUpdateWidget(AppNetworkImage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.url != widget.url ||
+        oldWidget.authHeaders != widget.authHeaders) {
+      _resolveHeaders();
+    }
+  }
+
+  /// Only protected photos wait for a token; any other URL loads right away.
+  void _resolveHeaders() {
+    _headers = _hasUrl && _auth.appliesTo(widget.url!)
+        ? _auth.headersFor(widget.url!)
+        : null;
+  }
 
   static bool _isFinite(double? value) =>
       value != null && value.isFinite && value > 0;
 
   @override
   Widget build(BuildContext context) {
-    final fallback = error ?? const SizedBox.shrink();
+    final fallback = widget.error ?? const SizedBox.shrink();
     if (!_hasUrl) return _frame(fallback);
 
+    final width = widget.width;
+    final height = widget.height;
     // Fixed boxes need no LayoutBuilder (it does not support intrinsic sizes,
     // which matters inside IntrinsicHeight).
     if (_isFinite(width) && _isFinite(height)) {
@@ -89,24 +129,52 @@ class AppNetworkImage extends StatelessWidget {
       context,
       _isFinite(side) ? side : null,
     );
-    return CachedNetworkImage(
-      imageUrl: url!,
-      fit: fit,
-      // Only ONE side: the photo keeps its aspect ratio.
-      memCacheWidth: useWidth ? cache : null,
-      memCacheHeight: useWidth ? null : cache,
-      fadeInDuration: _circular ? Duration.zero : _fadeIn,
-      fadeOutDuration: _circular ? Duration.zero : _fadeOut,
-      placeholder: placeholder == null ? null : (_, _) => placeholder!,
-      errorWidget: (_, _, _) => fallback,
+
+    Widget network(Map<String, String>? headers) {
+      final circular = widget._circular;
+      return CachedNetworkImage(
+        imageUrl: widget.url!,
+        // Never includes the token; keeps `?v=` so a new photo is refetched.
+        cacheKey: _auth.cacheKeyFor(widget.url!),
+        httpHeaders: headers,
+        fit: widget.fit,
+        // Only ONE side: the photo keeps its aspect ratio.
+        memCacheWidth: useWidth ? cache : null,
+        memCacheHeight: useWidth ? null : cache,
+        fadeInDuration: circular ? Duration.zero : _fadeIn,
+        fadeOutDuration: circular ? Duration.zero : _fadeOut,
+        placeholder: widget.placeholder == null
+            ? null
+            : (_, _) => widget.placeholder!,
+        errorWidget: (_, _, _) => fallback,
+      );
+    }
+
+    final pending = _headers;
+    if (pending == null) return network(null);
+    return FutureBuilder<Map<String, String>>(
+      future: pending,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return widget.placeholder ?? const SizedBox.shrink();
+        }
+        // Without a session the protected photo cannot load: show the error.
+        final headers = snapshot.data;
+        if (headers == null || headers.isEmpty) return fallback;
+        return network(headers);
+      },
     );
   }
 
   Widget _frame(Widget child) {
     var framed = child;
-    if (width != null || height != null) {
-      framed = SizedBox(width: width, height: height, child: framed);
+    if (widget.width != null || widget.height != null) {
+      framed = SizedBox(
+        width: widget.width,
+        height: widget.height,
+        child: framed,
+      );
     }
-    return _circular ? ClipOval(child: framed) : framed;
+    return widget._circular ? ClipOval(child: framed) : framed;
   }
 }

@@ -1,7 +1,8 @@
 name: CI/CD Flutter
 
 # Pipeline por etapas. 1 y 2 corren en paralelo en cada pull request; el APK (3) se
-# construye solo al hacer push a develop/main, con un tag v* o a mano.
+# construye solo al hacer push a develop/main, con un tag v* o a mano. Cada noche
+# (07:00 UTC) corren solo 1 y 2.
 #
 #   1 · Análisis ─┐
 #                 ├─► 3 · Build APK ─► 4 · Publicar
@@ -16,6 +17,9 @@ on:
     branches: [main, develop]
     paths-ignore: ["**.md", ".github/modernize/**"]
   workflow_dispatch:
+  # Nightly run of analysis and tests (no APK).
+  schedule:
+    - cron: "0 7 * * *"
 
 # Un push nuevo a la misma rama cancela la corrida anterior (ahorra minutos).
 concurrency:
@@ -89,7 +93,7 @@ jobs:
   build-apk:
     name: "3 · Build APK"
     needs: [analyze, test]
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

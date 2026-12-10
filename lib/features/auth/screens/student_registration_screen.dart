@@ -290,8 +290,16 @@ class _StudentRegistrationScreenState extends State<StudentRegistrationScreen>
               )
             : DropdownButtonFormField<Institution>(
                 initialValue: _selectedInstitution,
+                // Fills the field so a long institution name is clipped
+                // instead of overflowing the row.
+                isExpanded: true,
                 items: _institutions
-                    .map((i) => DropdownMenuItem(value: i, child: Text(i.name)))
+                    .map(
+                      (i) => DropdownMenuItem(
+                        value: i,
+                        child: Text(i.name, overflow: TextOverflow.ellipsis),
+                      ),
+                    )
                     .toList(),
                 onChanged: (value) =>
                     setState(() => _selectedInstitution = value),

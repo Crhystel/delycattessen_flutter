@@ -104,7 +104,8 @@ class _PinEntryScreenState extends State<PinEntryScreen>
       ),
       body: ResponsiveCenter(
         maxWidth: AppLayout.formMaxWidth,
-        child: Padding(
+        // Scrolls so the keyboard and big text never overflow the form.
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.xl),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

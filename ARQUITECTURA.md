@@ -13,7 +13,8 @@ lib/
 │   ├── config/    env.dart                      Variables de entorno (--dart-define)
 │   ├── layout/    responsive.dart               AppLayout, ResponsiveCenter (tablet)
 │   ├── network/   api_config, api_exception,    Endpoints, errores tipados, cliente HTTP base
-│   │              base_api_service, error_handler_mixin
+│   │              base_api_service, error_handler_mixin,
+│   │              image_auth_headers (token Bearer solo para fotos personales `/photo/` del backend)
 │   ├── storage/   token_storage.dart            Único acceso al JWT
 │   ├── theme/     app_colors, app_spacing,      Tokens de diseño y tema
 │   │              app_radius, app_theme, app_notification_style,
