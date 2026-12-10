@@ -77,20 +77,23 @@ class _IdentifiedUserSheetState extends State<IdentifiedUserSheet>
         // Pantalla completa como en el Figma (antes era una hoja al 88 %).
         height: screenHeight,
         color: Colors.white,
-        child: Column(
-          children: [
-            _buildGradientHeader(user),
-            Expanded(
-              child: Transform.translate(
-                offset: const Offset(0, -28),
-                child: Container(
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(32),
+        // The header and the card scroll together: on a short landscape screen
+        // with big text the header alone can fill the whole height.
+        child: SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: screenHeight),
+            child: Column(
+              children: [
+                _buildGradientHeader(user),
+                Transform.translate(
+                  offset: const Offset(0, -28),
+                  child: Container(
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(32),
+                      ),
                     ),
-                  ),
-                  child: SingleChildScrollView(
                     padding: EdgeInsets.fromLTRB(
                       24,
                       28,
@@ -125,9 +128,9 @@ class _IdentifiedUserSheetState extends State<IdentifiedUserSheet>
                     ),
                   ),
                 ),
-              ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
