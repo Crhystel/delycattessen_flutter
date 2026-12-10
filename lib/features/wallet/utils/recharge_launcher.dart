@@ -78,6 +78,11 @@ class RechargeLaunchers {
     RechargeGateway.kushki: KushkiRechargeLauncher(),
   };
 
+  /// Replaces the flow of [gateway] (tests only, to avoid real gateways).
+  @visibleForTesting
+  static void register(RechargeGateway gateway, RechargeLauncher launcher) =>
+      _byGateway[gateway] = launcher;
+
   static RechargeLauncher forGateway(RechargeGateway gateway) =>
       _byGateway[gateway]!;
 }

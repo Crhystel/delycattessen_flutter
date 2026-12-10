@@ -139,6 +139,55 @@ void main() {
     expect(service.saved!.allowedDaysEnabled, isTrue);
   });
 
+  // e7271d5: an enabled limit of $0 would block every purchase.
+  group('amount validation', () {
+    Future<void> saveWith(
+      WidgetTester tester,
+      _FakeService service, {
+      required String amount,
+    }) async {
+      await tester.enterText(find.byType(TextField).first, amount);
+      await tester.tap(find.text('Guardar cambios'));
+      await tester.pump();
+      expect(service.saved, isNull, reason: 'nothing may be sent');
+    }
+
+    for (final amount in ['0', '0.00', '']) {
+      testWidgets('an enabled limit of "$amount" is not saved', (tester) async {
+        final service = await _open(tester, _control(alert: false));
+
+        await saveWith(tester, service, amount: amount);
+
+        expect(find.text('Monto inválido'), findsOneWidget);
+        // The screen stays open so the parent can fix the amount.
+        expect(find.byType(ParentalControlScreen), findsOneWidget);
+        await tester.pump(const Duration(seconds: 6));
+      });
+    }
+
+    testWidgets('a disabled limit saves even with an amount of 0', (
+      tester,
+    ) async {
+      final service = await _open(tester, _control(limit: false, alert: false));
+
+      await tester.tap(find.text('Guardar cambios'));
+      await tester.pumpAndSettle();
+
+      expect(service.saved, isNotNull);
+      expect(service.saved!.dailyLimitEnabled, isFalse);
+    });
+
+    testWidgets('a positive limit is saved', (tester) async {
+      final service = await _open(tester, _control(alert: false));
+
+      await tester.enterText(find.byType(TextField).first, '4.50');
+      await tester.tap(find.text('Guardar cambios'));
+      await tester.pumpAndSettle();
+
+      expect(service.saved!.dailyLimitAmount, 4.5);
+    });
+  });
+
   for (final (label, size, scale) in [
     ('small phone', const Size(320, 568), 1.0),
     ('small phone, big text', const Size(320, 568), 2.0),
