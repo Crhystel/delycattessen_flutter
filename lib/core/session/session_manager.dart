@@ -40,10 +40,10 @@ class SessionManager {
       // Después del frame para que reemplace cualquier error que la pantalla
       // anterior alcance a mostrar.
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        final context = navigatorKey.currentContext;
-        if (context == null) return;
-        AppNotificationMessenger.show(
-          context,
+        final overlay = navigatorKey.currentState?.overlay;
+        if (overlay == null) return;
+        AppNotificationMessenger.showInOverlay(
+          overlay,
           type: NotificationType.danger,
           title: title,
           message: message,
